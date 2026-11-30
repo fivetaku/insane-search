@@ -121,6 +121,9 @@ class FetchResult:
     extraction_quality: float = 0.0
     extraction_source: str = ""
     extraction_meta: dict = field(default_factory=dict)
+    # Optional explicit field projection; empty unless requested by the caller.
+    fields: dict = field(default_factory=dict)
+    field_errors: list[str] = field(default_factory=list)
     # M4 differential block classification (failure path only): comparing the
     # outcomes of the routes already tried tells the caller whether trying
     # harder can ever work. "" on success / insufficient signal;
@@ -174,6 +177,8 @@ class FetchResult:
             "extraction_quality": self.extraction_quality,
             "extraction_source": self.extraction_source,
             "extraction_meta": self.extraction_meta,
+            "fields": self.fields,
+            "field_errors": self.field_errors,
             "block_class": self.block_class,
         }
 
@@ -767,7 +772,7 @@ def _winning_route(result: FetchResult) -> Optional[dict]:
     return None
 
 
-def fetch(
+def _fetch(
     url: str,
     *,
     success_selectors: Optional[list[str]] = None,
@@ -1218,6 +1223,20 @@ def _give_up(trace, profile_used, last_resp, last_attempt, best_suspect,
 
 def url_of(attempt: Optional[Attempt]) -> str:
     return attempt.url if attempt else ""
+
+
+def fetch(url: str, *, fields: Optional[dict[str, str]] = None, **kwargs) -> FetchResult:
+    if fields:
+        # Field selectors read <meta>/JSON-LD markup, which markdown/main-content
+        # extraction strips. Keep the raw body when a projection is requested.
+        kwargs["enable_extraction"] = False
+    result = _fetch(url, **kwargs)
+    if fields and result.ok:
+        from .field_extract import extract_fields
+        projection = extract_fields(result.content, fields)
+        result.fields = projection['fields']
+        result.field_errors = projection['missing']
+    return result
 
 
 def fetch_many(urls: list[str], **kwargs) -> list[FetchResult]:

@@ -66,6 +66,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Emit FetchResult as JSON to stdout (content omitted).")
     p.add_argument("--json-content", action="store_true",
                    help="Emit metadata, trace and wrapped untrusted text from one fetch; URL fields are masked.")
+    p.add_argument("--field", action="append", default=[], metavar="NAME=SELECTOR",
+                   help="Explicit field projection (og:*, meta:*, or jsonld.<path>); repeatable.")
     p.add_argument("--trace", action="store_true",
                    help="Print per-attempt trace to stderr.")
     return p
@@ -86,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
             enable_retry=not args.no_retry,
             enable_markdown=not args.no_markdown,
             enable_maincontent=args.maincontent,
+            fields=dict(item.split('=', 1) for item in args.field if '=' in item),
         )
     except Exception as e:
         print(f"engine fatal: {type(e).__name__}: {e}", file=sys.stderr)
@@ -136,7 +139,9 @@ def main(argv: list[str] | None = None) -> int:
             print("   ➜ must_invoke_playwright_mcp = TRUE — drive MCP Playwright from the agent session.", file=sys.stderr)
         print("════════════════════════════════════════════════════════════════", file=sys.stderr)
 
-    if args.json or args.json_content:
+    if args.field and not args.json and not args.json_content:
+        print(json.dumps({'fields': result.fields, 'missing': result.field_errors, 'source_url': mask_url(result.final_url)}, ensure_ascii=False, indent=2))
+    elif args.json or args.json_content:
         payload = result.to_dict()
         if args.json_content:
             payload["final_url"] = mask_url(result.final_url)
