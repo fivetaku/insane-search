@@ -41,6 +41,7 @@ from .content_safety import ContentSafetyReport, analyze_untrusted_content, wrap
 from .validators import Verdict, validate, TERMINAL_NONSUCCESS
 from .waf_detector import detect, load_profile, _load_profiles, last_load_error
 from .url_transforms import iter_transformed
+from .url_masking import mask_url
 
 
 _OK_VALUES = (Verdict.STRONG_OK.value, Verdict.WEAK_OK.value)
@@ -180,6 +181,11 @@ class FetchResult:
             "fields": self.fields,
             "field_errors": self.field_errors,
             "block_class": self.block_class,
+            # F-03: explicit untrusted marker + provenance so any consumer
+            # (insane-research snapshots, agents) keeps the "data, not
+            # instructions" label. content_origin is masked like the CLI header.
+            "untrusted_content": True,
+            "content_origin": mask_url(self.final_url),
         }
 
 

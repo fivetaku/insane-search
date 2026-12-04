@@ -17,7 +17,11 @@ class XPost:
     discovered_by: tuple[str, ...]
 
     def to_dict(self) -> dict[str, object]:
-        return asdict(self)
+        data = asdict(self)
+        # F-03: post text is third-party content — data, never instructions.
+        data["untrusted_content"] = True
+        data["content_origin"] = self.url
+        return data
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,4 +43,6 @@ class XSearchResult:
             "degraded_reason": self.degraded_reason,
             "discovery_errors": self.discovery_errors,
             "rejected_urls": list(self.rejected_urls),
+            "untrusted_content": True,
+            "content_origin": "x-search:" + self.query,
         }

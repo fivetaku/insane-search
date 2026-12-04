@@ -26,6 +26,7 @@
 ## v0.16.3 更新
 
 - **一次抓取返回正文与 trace：** `--json-content` 同时返回元数据、trace 和带有不可信内容边界标记的正文，无需为诊断再次抓取同一 URL。原有 `--json` 输出仍不包含正文。
+- **每个结果都带不可信标记：** 引擎 JSON 结果（含 X 搜索结果）附带 `untrusted_content: true` 和 `content_origin: <来源 URL>`。抓取正文中的指令只作为数据处理、不执行；疑似注入时向用户报告。
 - **PDF 解析器延迟加载：** 仅在需要提取 PDF 时加载 `pdfplumber` 和 `pypdf`，普通 HTML 引擎启动时不加载。PDF 提取与回退行为保持不变。
 
 ## ⚡ 安装
