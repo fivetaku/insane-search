@@ -62,6 +62,31 @@ def t_source_url_header_is_masked():
     assert "q=cats" in wrapped, wrapped
 
 
+def t_observations_default_outside_plugin_and_legacy_copied():
+    """기본 기록 위치는 플러그인 폴더 밖(~/.insane_search/observations), 옛 위치 기록은 한 번 복사(원본 유지)."""
+    from pathlib import Path
+    from engine import observations_log as ol
+    with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as legacy:
+        old_home, old_legacy = os.environ.get("HOME"), ol._LEGACY_DIR
+        os.environ["HOME"] = home
+        os.environ.pop("INSANE_OBSERVATIONS_DIR", None)
+        ol._LEGACY_DIR = Path(legacy)
+        try:
+            (Path(legacy) / "fetch-2000-01-01.jsonl").write_text('{"old": 1}\n', encoding="utf-8")
+            expected = Path(home) / ".insane_search" / "observations"
+            assert ol._obs_dir() == expected, ol._obs_dir()
+            class _R:
+                trace = []; ok = False; verdict = "x"; profile_used = None; planned_attempts = 0; stop_reason = ""
+            ol.log_fetch("https://example.com/", _R())
+            names = sorted(p.name for p in expected.iterdir())
+            assert "fetch-2000-01-01.jsonl" in names and len(names) == 2, names
+            assert (Path(legacy) / "fetch-2000-01-01.jsonl").exists(), "legacy removed"
+        finally:
+            ol._LEGACY_DIR = old_legacy
+            if old_home is not None:
+                os.environ["HOME"] = old_home
+
+
 def t_observations_entry_is_masked():
     with tempfile.TemporaryDirectory() as tmp:
         os.environ["INSANE_OBSERVATIONS_DIR"] = tmp

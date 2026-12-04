@@ -49,7 +49,7 @@ cd ~/.insane-search/node && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install
 
 - `SKILL.md` / `references/*.md`의 **설명 텍스트**에 사이트 이름 예시 (독자 이해용)
 - `Phase 0` 공식 API 인덱스 (플랫폼이 공식 공개한 엔드포인트)
-- `observations/*.jsonl` 로그 (append-only 관측 데이터 — 코드 경로에 영향 없음)
+- `~/.insane_search/observations/*.jsonl` 로그 (append-only 관측 데이터 — 코드 경로에 영향 없음, 플러그인 폴더 밖이라 업데이트에도 남음)
 - 호출자가 제공하는 `success_selectors`, `user_hint` (현재 호출에만 유효)
 
 ### 경계 사례 판단 기준
