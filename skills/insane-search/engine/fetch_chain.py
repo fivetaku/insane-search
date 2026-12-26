@@ -1155,7 +1155,7 @@ def _untried_routes(stop_reason, grid_exhausted) -> tuple[list[str], bool]:
     routes.append(
         "playwright_mcp (run from the agent session): browser_navigate → "
         "browser_network_requests → catch /api,/graphql,*.json internal endpoint → "
-        "re-fetch that API URL with `python3 -m engine`; or browser_snapshot for rendered HTML"
+        "re-fetch that API URL with the same run.py command; or browser_snapshot for rendered HTML"
     )
     routes.append("user_hint retry: fetch(url, user_hint={'impersonate_first': 'safari_ios'|'chrome', 'referer_strategy': 'none'}) and/or device_class='mobile'")
     return routes, must_mcp
@@ -1300,7 +1300,7 @@ R7_HINT = (
     "💡 R7 API-first 권장: WAF가 HTML 경로를 차단 중. "
     "Playwright MCP 사용 → browser_navigate → browser_network_requests "
     "→ `/api/`·`/graphql`·`\\.json` 필터로 내부 엔드포인트 탐지 → "
-    "해당 URL을 `python3 -m engine <API_URL>`로 재호출. 대부분 API 레이어는 "
+    "해당 URL을 같은 run.py 명령으로 재호출. 대부분 API 레이어는 "
     "WAF 방어가 얕아 curl_cffi만으로 수집됨."
 )
 

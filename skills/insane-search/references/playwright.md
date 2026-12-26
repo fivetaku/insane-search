@@ -70,7 +70,8 @@ npx patchright install chrome
 ### 호출 (engine 내부)
 
 ```python
-# PYTHONPATH="${CLAUDE_PLUGIN_ROOT}/skills/insane-search" 로 실행
+import sys
+sys.path.insert(0, "${CLAUDE_PLUGIN_ROOT}/skills/insane-search")
 from engine.executor import run_playwright_fallback
 
 attempt, html = run_playwright_fallback(

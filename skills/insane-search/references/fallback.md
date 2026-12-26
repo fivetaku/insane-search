@@ -69,7 +69,7 @@ Phase 1 → Phase 2 전환 조건:
 
 **의존성 확보**:
 ```bash
-python3 -c "import curl_cffi" 2>/dev/null || pip install -U "curl_cffi>=0.15.0" -q
+python3 -c "import sys; sys.path[:] = filter(None, sys.path); import curl_cffi" 2>/dev/null || pip install -U "curl_cffi>=0.15.0; python_version>='3.10'" "curl_cffi; python_version<'3.10'" -q
 ```
 설치 실패 시 → 즉시 Phase 3으로.
 

@@ -13,10 +13,10 @@ dependencies — not for ordinary fetches.
 
 최초 호출 시 필요 패키지를 자동 설치한다. **curl_cffi는 0.15.0 이상**을 요구한다 — 0.15부터
 `impersonate="chrome"`이 최신 Chrome(146+) 지문으로 갱신되고(0.14는 chrome142에 고정), HTTP/3 지문과
-SSRF-safe redirect 기본값이 추가됐다. 아래 가드는 **미설치뿐 아니라 0.15 미만이면 업그레이드**한다:
+SSRF-safe redirect 기본값이 추가됐다. 아래 가드는 **미설치뿐 아니라 0.15 미만이면 업그레이드**한다(파이썬 3.9에는 0.13까지만 있어 그것을 쓴다):
 ```bash
-python3 -c "import curl_cffi,bs4,yaml,pypdf,markdownify; v=curl_cffi.__version__.split('.'); assert (int(v[0]),int(v[1]))>=(0,15)" 2>/dev/null \
-  || pip install -U "curl_cffi>=0.15.0" beautifulsoup4 pyyaml pypdf markdownify -q
+python3 -c "import sys; sys.path[:] = filter(None, sys.path); import curl_cffi,bs4,yaml,pypdf,markdownify; v=curl_cffi.__version__.split('.'); assert (int(v[0]),int(v[1]))>=((0,15) if sys.version_info>=(3,10) else (0,13))" 2>/dev/null \
+  || pip install -U "curl_cffi>=0.15.0; python_version>='3.10'" "curl_cffi; python_version<'3.10'" beautifulsoup4 pyyaml pypdf markdownify -q
 ```
 
 **콘텐츠 처리 — 기본 동작 + 선택 라이브러리.** 엔진의 실사용자는 대개 LLM 컨텍스트에 넣으려는 에이전트라, 깨끗한 마크다운을 **기본으로** 준다. 라이브러리가 없으면 전부 raw 폴백으로 정상 동작한다(graceful degradation):

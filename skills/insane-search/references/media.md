@@ -6,11 +6,11 @@
 ## 설치 확인
 
 ```bash
-which yt-dlp || python3 -m yt_dlp --version
+which yt-dlp || PYTHONSAFEPATH=1 python3 -m yt_dlp --version
 ```
 
 - `yt-dlp` 명령어가 PATH에 있으면 그대로 사용
-- 없으면 `python3 -m yt_dlp`로 대체 (아래 모든 명령어에서 치환)
+- 없으면 `PYTHONSAFEPATH=1 python3 -m yt_dlp`로 대체 (아래 모든 명령어에서 치환. 앞의 값은 작업 폴더의 같은 이름 파일을 부르지 않게 한다. 파이썬 3.11부터 듣는다)
 - 미설치 시: `pip install yt-dlp`
 
 ## 핵심 명령어 (모든 지원 사이트 공통)
@@ -121,7 +121,7 @@ yt-dlp에는 Threads 익스트랙터가 없다 (2026.03 기준 `--list-extractor
 영상 포스트는 engine Phase 0 라우트(`engine/phase0.py::_threads`)가 처리한다:
 
 ```bash
-PYTHONPATH="${CLAUDE_PLUGIN_ROOT}/skills/insane-search" python3 -m engine "https://www.threads.com/@{handle}/post/{shortcode}"
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/insane-search/run.py" "https://www.threads.com/@{handle}/post/{shortcode}"
 # → content = {"post_code": "...", "video_urls": ["https://scontent-….cdninstagram.com/…"]}
 curl -sL -o /tmp/threads.mp4 "{video_urls[0]}"        # 서명 CDN URL은 plain curl로 충분
 ffprobe -v error -show_entries stream=codec_type,codec_name /tmp/threads.mp4

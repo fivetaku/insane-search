@@ -2,16 +2,17 @@
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 from typing import Any
+
+from .which import which
 
 
 def resolve_xai_credential() -> str | None:
     api_key = os.environ.get("XAI_API_KEY", "").strip()
     if api_key:
         return api_key
-    omo = shutil.which("omo")
+    omo = which("omo")
     if not omo:
         return None
     try:
@@ -20,7 +21,7 @@ def resolve_xai_credential() -> str | None:
             capture_output=True,
             text=True,
             timeout=10,
-            check=False,
+            check=False, encoding="utf-8", errors="replace",
         )
     except (OSError, subprocess.TimeoutExpired):
         return None

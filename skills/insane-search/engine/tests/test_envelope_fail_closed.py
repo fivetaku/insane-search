@@ -61,7 +61,8 @@ def t_non_json_and_non_object_are_rejected():
 
 def _run_fallback_with_stdout(stdout: str):
     """Drive run_playwright_fallback with the node runner stubbed out."""
-    saved = (ex._run_node_template, ex._resolve_node_deps, ex.load_profile)
+    saved = (ex._run_node_template, ex._resolve_node_deps, ex.load_profile, ex._aside_available)
+    ex._aside_available = lambda: False  # never drive a real browser installed on this machine
     ex._run_node_template = lambda *a, **k: (0, stdout, "")
     ex._resolve_node_deps = lambda: "/nonexistent-deps"
     ex.load_profile = lambda pid, profiles=None: {"capabilities_needed": []}
@@ -69,7 +70,7 @@ def _run_fallback_with_stdout(stdout: str):
         return ex.run_playwright_fallback(
             URL, profile_id="generic", force_executor="playwright_real_chrome", timeout=5)
     finally:
-        ex._run_node_template, ex._resolve_node_deps, ex.load_profile = saved
+        ex._run_node_template, ex._resolve_node_deps, ex.load_profile, ex._aside_available = saved
 
 
 def t_fallback_returns_empty_body_on_broken_envelope():

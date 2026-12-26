@@ -5,7 +5,7 @@
 ## 검색 (트윗 발견)
 
 ```bash
-PYTHONPATH="${CLAUDE_PLUGIN_ROOT}/skills/insane-search" python3 -m engine.x_search "{검색어}" --limit 10
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/insane-search/run.py" x_search "{검색어}" --limit 10
 ```
 
 `engine.x_search`는 단일 공급자에 의존하지 않는다.
@@ -33,7 +33,7 @@ https://syndication.twitter.com/srv/timeline-profile/screen-name/{handle}
 
 ```bash
 curl -sL "https://syndication.twitter.com/srv/timeline-profile/screen-name/{handle}" | \
-python3 -c "
+python3 -I -X utf8 -c "
 import sys, json, re, html
 content = sys.stdin.read()
 match = re.search(r'__NEXT_DATA__.*?>(.*?)</script>', content)
@@ -106,7 +106,7 @@ https://cdn.syndication.twimg.com/tweet-result?id={tweet_id}&token=a
 ```
 ```bash
 # plain curl은 TLS로 막힐 수 있어 curl_cffi 지문 권장 (engine이 자동 처리)
-python3 -c "from curl_cffi import requests as r; import json; \
+python3 -X utf8 -c "import sys; sys.path[:] = filter(None, sys.path); from curl_cffi import requests as r; import json; \
 d=r.get('https://cdn.syndication.twimg.com/tweet-result?id={tweet_id}&token=a', impersonate='safari').json(); \
 print(d['user']['name'], '@'+d['user']['screen_name']); print(d['text']); print('♥', d.get('favorite_count'))"
 ```
@@ -142,7 +142,7 @@ tweet-result와 oEmbed는 **장문 트윗을 약 280자에서 자르고, X 아�
 ## 조합 패턴 (검색 → 상세)
 
 ```
-1단계: `PYTHONPATH="${CLAUDE_PLUGIN_ROOT}/skills/insane-search" python3 -m engine.x_search "{키워드}" --limit 10` → 다중 discovery + 검증된 트윗
+1단계: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/insane-search/run.py" x_search "{키워드}" --limit 10` → 다중 discovery + 검증된 트윗
 2단계: provenance 필드 확인 → 사용 경로, 공급자별 오류, 저하 사유를 결과에 짧게 명시
 ```
 

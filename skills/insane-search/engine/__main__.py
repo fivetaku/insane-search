@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """CLI entrypoint for the insane-search engine.
 
+Started by ../run.py. `python3 -m engine` also works, but it searches the current
+folder first, so a project's own `engine/` or `json.py` can run instead.
+
 Usage:
-    python3 -m engine URL [--selector CSS] [--device auto|desktop|mobile]
-                          [--timeout N] [--max-attempts N] [--json] [--trace]
+    python3 run.py URL [--selector CSS] [--device auto|desktop|mobile]
+                       [--timeout N] [--max-attempts N] [--json] [--trace]
 
 Examples:
-    python3 -m engine "https://example.com/" --selector "h1"
-    python3 -m engine "https://example.com/" --json
-    python3 -m engine "https://example.com/" --device mobile --trace
+    python3 run.py "https://example.com/" --selector "h1"
+    python3 run.py "https://example.com/" --json
+    python3 run.py "https://example.com/" --device mobile --trace
 
 Exit codes:
     0   strong_ok or weak_ok
@@ -34,7 +37,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="python3 -m engine",
+    p = argparse.ArgumentParser(prog="run.py",
                                 description="Generic WAF-profile fetch chain.")
     p.add_argument("url", help="URL to fetch.")
     p.add_argument("--selector", "-s", action="append", default=None,

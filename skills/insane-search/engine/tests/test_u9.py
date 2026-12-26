@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,22 +34,45 @@ from engine import phase0  # noqa: E402
 
 
 def t_prefers_console_script_on_path() -> None:
-    with mock.patch.object(phase0.shutil, "which", return_value="/usr/bin/yt-dlp"):
+    with mock.patch.object(phase0, "which", return_value="/usr/bin/yt-dlp"):
         argv = phase0._ytdlp_argv()
     assert argv == ["/usr/bin/yt-dlp"], argv
     print("  ✓ console script on PATH → used directly")
 
 
 def t_falls_back_to_module_when_not_on_path() -> None:
-    with mock.patch.object(phase0.shutil, "which", return_value=None), \
+    with mock.patch.object(phase0, "which", return_value=None), \
          mock.patch.object(phase0.importlib.util, "find_spec", return_value=object()):
         argv = phase0._ytdlp_argv()
     assert argv == [sys.executable, "-m", "yt_dlp"], argv
     print("  ✓ not on PATH but importable → <python> -m yt_dlp")
 
 
+def t_never_picks_a_program_from_the_current_folder() -> None:
+    """A file with the right name in the user's project must not win: Windows looks there first, and PATH may
+    hold relative folders such as ./node_modules/.bin."""
+    here, old = os.getcwd(), os.environ["PATH"]
+    with tempfile.TemporaryDirectory() as d:
+        for folder in (d, os.path.join(d, "bin")):
+            os.makedirs(folder, exist_ok=True)
+            for ext in ("", ".exe", ".cmd", ".bat"):
+                p = os.path.join(folder, "yt-dlp" + ext)
+                open(p, "w").close()
+                os.chmod(p, 0o755)
+        os.chdir(d)
+        os.environ["PATH"] = os.pathsep.join(["./bin", ".", "", old])
+        try:
+            argv = phase0._ytdlp_argv()
+            bad = argv and os.path.realpath(argv[0]).startswith(os.path.realpath(d))
+        finally:
+            os.chdir(here)
+            os.environ["PATH"] = old
+    assert not bad, argv
+    print("  ✓ a yt-dlp file in the current folder is ignored")
+
+
 def t_none_when_neither_available() -> None:
-    with mock.patch.object(phase0.shutil, "which", return_value=None), \
+    with mock.patch.object(phase0, "which", return_value=None), \
          mock.patch.object(phase0.importlib.util, "find_spec", return_value=None):
         argv = phase0._ytdlp_argv()
     assert argv is None, argv
@@ -90,6 +114,7 @@ def t_youtube_route_uses_resolved_argv() -> None:
 ALL = [
     ("prefers_console_script_on_path", t_prefers_console_script_on_path),
     ("falls_back_to_module_when_not_on_path", t_falls_back_to_module_when_not_on_path),
+    ("never_picks_a_program_from_the_current_folder", t_never_picks_a_program_from_the_current_folder),
     ("none_when_neither_available", t_none_when_neither_available),
     ("youtube_route_reports_not_installed_without_subprocess", t_youtube_route_reports_not_installed_without_subprocess),
     ("youtube_route_uses_resolved_argv", t_youtube_route_uses_resolved_argv),

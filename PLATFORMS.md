@@ -116,7 +116,7 @@ There are no commands. Just talk normally — the skill triggers when a URL is b
 → Reddit .rss feed (curl_cffi) → posts
 
 "Search X for insane-search"
-→ Intent routing: keyword → `python3 -m engine.x_search QUERY` → free Brave·Yahoo + optional xAI discovery → tweet-result → full tweets
+→ Intent routing: keyword → `run.py x_search QUERY` → free Brave·Yahoo + optional xAI discovery → tweet-result → full tweets
 
 "네이버에서 클로드코드 뉴스 찾아줘"
 → Naver Search (identity spoofing) → news tab → article URLs → Jina Reader

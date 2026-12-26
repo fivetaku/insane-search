@@ -16,7 +16,7 @@ sys.modules[_SPEC.name] = x_search
 _SPEC.loader.exec_module(x_search)
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class FakeResponse:
     status_code: int
     text: str

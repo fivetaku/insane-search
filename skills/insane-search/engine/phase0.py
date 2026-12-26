@@ -28,11 +28,16 @@ import importlib.util
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from typing import Optional
 from urllib.parse import urlsplit
+
+from .which import which
+
+# A child started with `-m` searches its start folder first, so never start one in the
+# user's project. templates/ has no file whose name clashes with yt_dlp or its imports.
+_NEUTRAL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
 
 
 # --- low-level helpers -------------------------------------------------------
@@ -225,7 +230,7 @@ def _ytdlp_argv() -> Optional[list[str]]:
     installs, where the Scripts/bin dir is frequently absent from PATH. Mirrors
     the ``which yt-dlp || python3 -m yt_dlp`` fallback already documented in
     references/media.md."""
-    exe = shutil.which("yt-dlp")
+    exe = which("yt-dlp")
     if exe:
         return [exe]
     if importlib.util.find_spec("yt_dlp") is not None:
@@ -244,6 +249,7 @@ def _youtube(url: str, timeout: int) -> dict:
         p = subprocess.run(
             argv + ["--dump-json", "--skip-download", url],
             capture_output=True, text=True, timeout=max(timeout, 60),
+            cwd=_NEUTRAL_DIR, encoding="utf-8", errors="replace",  # `-m yt_dlp` searches the current folder first
         )
         ok = p.returncode == 0 and p.stdout.strip().startswith("{")
         note = "json" if ok else (p.stderr or "").strip()[:80]

@@ -265,8 +265,16 @@ def _interleave_discoveries(discovered: list[tuple[str, list[str]]]) -> list[str
 
 def main() -> int:
     import argparse
+    import sys
 
-    parser = argparse.ArgumentParser(description="Discover and validate public X posts by keyword.")
+    # Windows consoles default to a legacy codepage; an emoji in a post would crash the print.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    parser = argparse.ArgumentParser(prog="run.py x_search",
+                                     description="Discover and validate public X posts by keyword.")
     parser.add_argument("query")
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--timeout", type=int, default=20)

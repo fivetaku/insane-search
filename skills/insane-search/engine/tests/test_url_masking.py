@@ -67,8 +67,9 @@ def t_observations_default_outside_plugin_and_legacy_copied():
     from pathlib import Path
     from engine import observations_log as ol
     with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as legacy:
-        old_home, old_legacy = os.environ.get("HOME"), ol._LEGACY_DIR
-        os.environ["HOME"] = home
+        old = {k: os.environ.get(k) for k in ("HOME", "USERPROFILE")}  # Windows reads USERPROFILE
+        old_legacy = ol._LEGACY_DIR
+        os.environ.update(HOME=home, USERPROFILE=home)
         os.environ.pop("INSANE_OBSERVATIONS_DIR", None)
         ol._LEGACY_DIR = Path(legacy)
         try:
@@ -83,8 +84,10 @@ def t_observations_default_outside_plugin_and_legacy_copied():
             assert (Path(legacy) / "fetch-2000-01-01.jsonl").exists(), "legacy removed"
         finally:
             ol._LEGACY_DIR = old_legacy
-            if old_home is not None:
-                os.environ["HOME"] = old_home
+            for k, v in old.items():
+                os.environ.pop(k, None)
+                if v is not None:
+                    os.environ[k] = v
 
 
 def t_observations_entry_is_masked():

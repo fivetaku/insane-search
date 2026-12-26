@@ -51,7 +51,7 @@ for e in root.findall("a:entry", ns):
 TOKEN=$(curl -s -u "$CLIENT_ID:$CLIENT_SECRET" \
   -d "grant_type=client_credentials" -A "insane-search/1.0" \
   https://www.reddit.com/api/v1/access_token \
-  | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+  | python3 -I -X utf8 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
 
 # 3) oauth.reddit.com (www가 아니라 oauth 서브도메인 — 여기는 WAF 차단 없음)
 curl -s -H "Authorization: bearer $TOKEN" -A "insane-search/1.0" \
@@ -80,7 +80,7 @@ curl -sL "https://hacker-news.firebaseio.com/v0/item/{id}.json"
 
 배치 조회:
 ```bash
-python3 -c "
+python3 -I -X utf8 -c "
 import urllib.request, json
 ids = json.load(urllib.request.urlopen('https://hacker-news.firebaseio.com/v0/topstories.json?limitToFirst=5&orderBy=\"\$key\"'))
 for id in ids:

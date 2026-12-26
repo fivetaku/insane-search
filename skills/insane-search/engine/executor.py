@@ -31,6 +31,7 @@ from typing import Optional
 from .validators import Verdict, validate
 from .waf_detector import load_profile
 from .fetch_chain import Attempt
+from .which import which
 
 
 TEMPLATES_DIR = os.path.join(os.path.dirname(__file__), "templates")
@@ -52,7 +53,7 @@ def _profile_dir_for(url: str, choice: str) -> str:
 
 
 def _node_available() -> bool:
-    return shutil.which("node") is not None
+    return which("node") is not None
 
 
 # Node deps live OUTSIDE the plugin tree. `templates/node_modules` is gitignored,
@@ -73,7 +74,7 @@ def _npm_install(dest: str) -> bool:
     templates use channel:'chrome' (the system Chrome), never bundled Chromium."""
     # Run the resolved path: on Windows npm is npm.cmd, which which() finds via
     # PATHEXT but CreateProcess cannot launch from the bare name "npm".
-    npm = shutil.which("npm")
+    npm = which("npm")
     if npm is None:
         return False
     os.makedirs(dest, exist_ok=True)
@@ -89,10 +90,10 @@ def _npm_install(dest: str) -> bool:
         # second npm install into the same dir.
         if os.path.exists(lock) and time.time() - os.path.getmtime(lock) < 900:
             return _has_playwright_module(dest)
-        open(lock, "w").close()
+        open(lock, "w", encoding="utf-8").close()
         subprocess.run(
             [npm, "install", "--silent", "--no-audit", "--no-fund"],
-            cwd=dest, env=env, capture_output=True, text=True, timeout=900, check=False,
+            cwd=dest, env=env, capture_output=True, text=True, timeout=900, check=False, encoding="utf-8", errors="replace",
         )
     except Exception:
         return False
@@ -150,7 +151,8 @@ def _auto_install(pkg: str) -> bool:
     if os.environ.get("INSANE_AUTO_INSTALL", "").strip() not in ("1", "true", "yes"):
         return False
     try:
-        subprocess.run([sys.executable, "-m", "pip", "install", pkg, "-q"],
+        # `-m pip` searches the current folder first; run it from our own folder.
+        subprocess.run([sys.executable, "-m", "pip", "install", pkg, "-q"], cwd=TEMPLATES_DIR,
                        capture_output=True, timeout=180, check=False)
     except Exception:
         return False
@@ -165,7 +167,7 @@ def _run_python_template(template: str, args: dict, timeout: int = 90) -> tuple[
     try:
         proc = subprocess.run(
             [sys.executable, path], input=json.dumps(args), cwd=TEMPLATES_DIR,
-            capture_output=True, text=True, timeout=timeout,
+            capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace",
         )
         return proc.returncode, proc.stdout, proc.stderr
     except subprocess.TimeoutExpired:
@@ -230,13 +232,13 @@ def _run_node_template(template: str, args: dict, timeout: int = 90,
         env["NODE_PATH"] = (node_path + os.pathsep + env["NODE_PATH"]) if env.get("NODE_PATH") else node_path
     try:
         proc = subprocess.run(
-            ["node", path],
+            [which("node") or "node", path],
             input=json.dumps(args),
             cwd=TEMPLATES_DIR,
             env=env,
             capture_output=True,
             text=True,
-            timeout=timeout,
+            timeout=timeout, encoding="utf-8", errors="replace",
         )
         return proc.returncode, proc.stdout, proc.stderr
     except subprocess.TimeoutExpired:
@@ -286,7 +288,7 @@ _ASIDE_SCRIPT = (
 def _aside_available() -> bool:
     if os.environ.get("INSANE_BROWSER", "").strip().lower() == "chrome":
         return False
-    return shutil.which("aside") is not None
+    return which("aside") is not None
 
 
 def _run_aside(
@@ -301,7 +303,7 @@ def _run_aside(
     script = _ASIDE_SCRIPT % (json.dumps(url), wait)
     try:
         proc = subprocess.run(["aside", "repl", script], capture_output=True, text=True,
-                              timeout=min(timeout, 110) + 10)
+                              timeout=min(timeout, 110) + 10, encoding="utf-8", errors="replace")
     except subprocess.TimeoutExpired:
         att.error = "aside repl timed out"
         att.verdict = Verdict.UNKNOWN.value

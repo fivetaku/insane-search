@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class XPost:
     url: str
     tweet_id: str
@@ -24,7 +24,7 @@ class XPost:
         return data
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class XSearchResult:
     ok: bool
     query: str

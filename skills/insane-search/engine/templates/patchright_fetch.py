@@ -42,6 +42,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows pipes default to a legacy code page and crash on ✓, — or Korean text
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8", errors="replace")
     try:
         sys.exit(main())
     except Exception as e:
